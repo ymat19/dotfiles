@@ -64,6 +64,44 @@ if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $sha) { throw 'SHA256 が一�
 Expand-Archive $zip "$env:LOCALAPPDATA\WINQ-EMU" -Force   # bin\qemu-system-x86_64w.exe ができる
 ```
 
+### OpenGL を Direct3D 12 経由にする（Intel の GPU）
+
+QEMU の描画（virgl）は Windows の OpenGL を使う。Intel の OpenGL ドライバ（`igxelpicd64`）の上では、
+ゲストの描画が終わらずに Windows が GPU をリセットし、その後 QEMU が落ちることがあった。
+Mesa の `opengl32.dll`（d3d12 ドライバ）を QEMU の隣に置くと、OpenGL は Direct3D 12 の上で動き、
+Intel の OpenGL ドライバを通らない。ゲストからは `virgl (D3D12 (...))` に見える。
+d3d12 ドライバはシェーダーの検証に Microsoft の `dxil.dll` を使う（無いと初期化に失敗する）。
+
+```powershell
+$bin  = "$env:LOCALAPPDATA\WINQ-EMU\bin"
+$work = "$env:TEMP\winq-mesa"; New-Item -ItemType Directory -Force $work | Out-Null
+$repo = 'https://repo.msys2.org/mingw/ucrt64'
+$pkgs = @{   # パッケージ = SHA256、取り出す DLL
+  'mingw-w64-ucrt-x86_64-mesa-26.3.1-1-any.pkg.tar.zst'               = '8085a7a6acd2e5109c7fbbb8e00781f79a30a4a723197a3fe97d60f8f15be307', 'opengl32.dll', 'libgallium_wgl.dll'
+  'mingw-w64-ucrt-x86_64-llvm-libs-23.1.5-1-any.pkg.tar.zst'          = '1739a965f2c3f8f306dfed2575fc30693d3bd0d17fe6e8d6ad99f71b3636e309', 'libLLVM-23.dll'
+  'mingw-w64-ucrt-x86_64-spirv-tools-3~1.4.363.0-1-any.pkg.tar.zst'   = 'd31d67fe918aeee21d1e930fd96360856a60146d23094e4ae8baf071a4049aaa', 'libSPIRV-Tools.dll'
+  'mingw-w64-ucrt-x86_64-libsystre-1.0.2-3-any.pkg.tar.zst'           = '62f564b1395d4862db1599b77f6588c32de5c80936845751cf369b31eee1560b', 'libsystre-0.dll'
+  'mingw-w64-ucrt-x86_64-libtre-0.9.0-2-any.pkg.tar.zst'              = 'd50f22545c50d7c0cd584474bba83f0c7a2cd8aab1aed1ad6c1f9c6452f3c4fc', 'libtre-5.dll'
+  'mingw-w64-ucrt-x86_64-libxml2-2.15.4-3-any.pkg.tar.zst'            = 'e774c85139c004ce9b4085474d6b3450526c718d2e8c555a87e47adc11f376b1', 'libxml2-16.dll'
+  'mingw-w64-ucrt-x86_64-libstdc%2B%2B-16.2.0-7-any.pkg.tar.zst'      = '4dd4b216b0e92ffa160127dd50620372609e98cb219ff1c5dcb9b3fbfe153253', 'libstdc++-6.dll'
+}
+foreach ($p in $pkgs.Keys) {
+  $f = Join-Path $work ($p -replace '%2B', '+'); Invoke-WebRequest "$repo/$p" -OutFile $f
+  if ((Get-FileHash $f -Algorithm SHA256).Hash -ne $pkgs[$p][0]) { throw "SHA256 が一致しない: $p" }
+  $d = "$f.d"; New-Item -ItemType Directory -Force $d | Out-Null; tar -xf $f -C $d
+  $pkgs[$p][1..9] | ForEach-Object { Copy-Item "$d\ucrt64\bin\$_" $bin }
+}
+$dxc = Join-Path $work 'dxc.zip'
+Invoke-WebRequest 'https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.9.2609/dxc_2026_09_29.zip' -OutFile $dxc
+if ((Get-FileHash $dxc -Algorithm SHA256).Hash -ne 'ad31b1fc8443175d204f77a611fdb3ef2ec42759bdc2f1167368de24a4a7e7f1') { throw 'SHA256 が一致しない: dxc' }
+Expand-Archive $dxc "$work\dxc" -Force; Copy-Item "$work\dxc\bin\x64\dxil.dll" $bin
+[Environment]::SetEnvironmentVariable('GALLIUM_DRIVER', 'd3d12', 'User')   # Mesa に d3d12 を使わせる（無いと CPU 描画の llvmpipe になることがある）
+```
+
+ランチャー（と VM）を起動し直すと効く。戻すときは、上の DLL と `dxil.dll` を `bin` から消し、環境変数 `GALLIUM_DRIVER` を消す。
+デバッガを付けて QEMU を見張る場合、DXGI がデバッガのあるときだけ出す例外 `0x87A` は処理済み（`sxe -c "gh" 0x87a`）にする。
+
+
 ## 2. イメージとランチャーをビルドする
 
 Nix のある x86_64 の Linux で行う。以下の例は WSL2 の Ubuntu を想定した注記を含むが、WSL は必須ではない。

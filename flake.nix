@@ -73,6 +73,18 @@
       url = "github:morluto/rea/rea-agents-6.8.0";
       flake = false;
     };
+    pstack-claude = {
+      url = "github:cursor/plugins";
+      flake = false;
+    };
+    pstack-codex = {
+      url = "github:ericlitman/open-pstack/v1.21.0";
+      flake = false;
+    };
+    pstack-opencode = {
+      url = "github:painhardcore/pstack/v1.2.1";
+      flake = false;
+    };
   };
 
   outputs = inputs @ { nixpkgs, home-manager, flake-utils, ... }:

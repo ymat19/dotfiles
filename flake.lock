@@ -541,6 +541,56 @@
         "type": "github"
       }
     },
+    "pstack-claude": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796070232,
+        "narHash": "sha256-4J3sqe6gjpCvGzlbbCC8v+6AdfVJaGsZat47AaO7O8Y=",
+        "owner": "cursor",
+        "repo": "plugins",
+        "rev": "eb55343ae3a4756eb49fee9367d1e870992414b4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cursor",
+        "repo": "plugins",
+        "type": "github"
+      }
+    },
+    "pstack-codex": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794168745,
+        "narHash": "sha256-olPpfjb7DKOIqCgw/rOOVH3/0roEYrmaT67jmuxcGMo=",
+        "owner": "ericlitman",
+        "repo": "open-pstack",
+        "rev": "c0de3509c5f9c5cf24bcb5af13adf5f6e4ebf7c5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ericlitman",
+        "ref": "v1.21.0",
+        "repo": "open-pstack",
+        "type": "github"
+      }
+    },
+    "pstack-opencode": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794597725,
+        "narHash": "sha256-W9alnP/yb8DPELo/29ZIrIrdAAKA8NYEtTFOdER2zcs=",
+        "owner": "painhardcore",
+        "repo": "pstack",
+        "rev": "9cff01709d27e76b9ca26cbd89ecc5e75d61cf98",
+        "type": "github"
+      },
+      "original": {
+        "owner": "painhardcore",
+        "ref": "v1.2.1",
+        "repo": "pstack",
+        "type": "github"
+      }
+    },
     "rea": {
       "flake": false,
       "locked": {
@@ -574,6 +624,9 @@
         "niri-scratchpad": "niri-scratchpad",
         "nixpkgs": "nixpkgs_2",
         "nixpkgs-node": "nixpkgs-node",
+        "pstack-claude": "pstack-claude",
+        "pstack-codex": "pstack-codex",
+        "pstack-opencode": "pstack-opencode",
         "rea": "rea",
         "stop-describing-ui": "stop-describing-ui",
         "try": "try",

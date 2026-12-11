@@ -217,6 +217,7 @@
               ./modules/nixos/system/nvidia.nix
               ./modules/nixos/system/steam.nix
               ./modules/nixos/system/discord.nix
+              ./modules/nixos/system/no-sleep.nix
             ];
             specialArgs = nixOSSpecialArgs // {
               envName = "main";

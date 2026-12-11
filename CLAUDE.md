@@ -56,7 +56,7 @@ Nix Flake ベースのドットファイルリポジトリ。単一リポジト�
 
 | ホスト | 特有モジュール | 用途 |
 |--------|---------------|------|
-| main | nvidia, steam | x86_64 デスクトップ |
+| main | nvidia, steam, discord, no-sleep | x86_64 デスクトップ |
 | mini | steam | x86_64 ミニPC |
 | dyna | dotnet | x86_64 ノート |
 | air | apple-silicon | MacBook Air |

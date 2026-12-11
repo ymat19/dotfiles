@@ -51,6 +51,13 @@ let
       }
     ];
   };
+  # modern-web-guidance の CLI は検索クエリや指針の ID を Google に送り、DISABLE_TELEMETRY=1 でだけ止まる。
+  # ただし Claude Code 本体がこの変数を見ると Remote Control が起動を拒否するため、
+  # home.sessionVariables で全体に撒かず、CLAUDE_ENV_FILE 経由で Bash ツールのシェルにだけ渡す
+  shellOnlyTelemetryOptOut = pkgs.writeShellScript "claude-shell-telemetry-opt-out" ''
+    [ -n "''${CLAUDE_ENV_FILE:-}" ] && echo 'export DISABLE_TELEMETRY=1' >> "$CLAUDE_ENV_FILE"
+    exit 0
+  '';
   codexHooksFile = jsonFormat.generate "codex-hooks.json" { hooks = codexHooks; };
 
   # Orca (modules/nixos/orca.nix) の hook を足した設定。home-manager が生成する settings.json と
@@ -486,6 +493,10 @@ in
                 command = "${herdrAgentStateHook "~/.claude/hooks/herdr-agent-state.sh"}";
                 timeout = 10;
               }
+              {
+                type = "command";
+                command = "${shellOnlyTelemetryOptOut}";
+              }
             ];
           }
         ];
@@ -557,6 +568,8 @@ in
       tools = {
         web_search = true;
       };
+      # shellOnlyTelemetryOptOut と同じ理由で、Codex 本体ではなくシェルツールにだけ渡す
+      shell_environment_policy.set.DISABLE_TELEMETRY = "1";
       hooks.state = codexHookTrustState;
       features.hooks = true;
     };
@@ -663,10 +676,6 @@ in
     """
     nickname_candidates = ["Builder", "Patch", "Implementer"]
   '';
-
-  # modern-web-guidance の CLI は検索クエリや取得した指針の ID を Google に送る。
-  # DISABLE_TELEMETRY=1 で止まる（Claude Code など同じ変数を見る他ツールも止まる）
-  home.sessionVariables.DISABLE_TELEMETRY = "1";
 
   programs.agent-skills = {
     enable = true;

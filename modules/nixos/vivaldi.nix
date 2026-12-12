@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 let
   # Browse: 普段の Vivaldi をエージェントに操作させる MCP サーバー（拡張機能と対で動く）。
@@ -41,55 +41,6 @@ in
       { id = "mfnicocicmmlkpjnaffgihfjhdgjkdjg"; } # Browse
     ];
   };
-
-  # パッケージ同梱の vivaldi-stable.desktop は Exec=vivaldi と PATH 頼みだが、Claude Desktop は
-  # 子プロセスの PATH を root 所有のシステムディレクトリだけに絞るため、そこから xdg-open すると
-  # home-manager 側の vivaldi が見つからず、システムにある Firefox へフォールバックしてしまう。
-  # 同名のエントリを ~/.local/share/applications に置いて絶対パスで上書きする
-  xdg.desktopEntries.vivaldi-stable =
-    let
-      vivaldi = "${config.programs.vivaldi.finalPackage}/bin/vivaldi";
-    in
-    {
-      name = "Vivaldi";
-      genericName = "Web Browser";
-      comment = "Access the Internet";
-      exec = "${vivaldi} %U";
-      icon = "vivaldi";
-      terminal = false;
-      startupNotify = true;
-      categories = [
-        "Network"
-        "WebBrowser"
-      ];
-      mimeType = [
-        "application/pdf"
-        "application/rdf+xml"
-        "application/rss+xml"
-        "application/xhtml+xml"
-        "application/xhtml_xml"
-        "application/xml"
-        "image/gif"
-        "image/jpeg"
-        "image/png"
-        "image/webp"
-        "text/html"
-        "text/xml"
-        "x-scheme-handler/http"
-        "x-scheme-handler/https"
-      ];
-      settings.StartupWMClass = "vivaldi";
-      actions = {
-        new-window = {
-          name = "New Window";
-          exec = "${vivaldi} --new-window";
-        };
-        new-private-window = {
-          name = "New Private Window";
-          exec = "${vivaldi} --incognito";
-        };
-      };
-    };
 
   home.packages = [ browse ];
 

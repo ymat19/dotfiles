@@ -1,27 +1,27 @@
 { pkgs }:
 
 let
-  version = "1.4.272";
+  version = "1.4.318";
   release = "https://github.com/stablyai/orca/releases/download/v${version}";
   sources = {
     x86_64-linux = {
       gui = {
         url = "${release}/orca-linux.AppImage";
-        hash = "sha256-OfiJ29GxEYKRcsaWN0cqRiQeRZEGRxmjDHmwE4tbHWo=";
+        hash = "sha256-2BqPCc1KQElfy0Ph0Kb8DDO5ha7R3iZs1lbtUZ0aY8s=";
       };
       server = {
         url = "${release}/orca-server-linux-x64.tar.gz";
-        hash = "sha256-tiwXzH9Z9XUSuGuuEfIIyCFqRpdjm5ueklWii4Zlddg=";
+        hash = "sha256-sCxA005Xi93irtdTlUeEJ5qLF2DmSg+UMxMEz6YItx4=";
       };
     };
     aarch64-linux = {
       gui = {
         url = "${release}/orca-linux-arm64.AppImage";
-        hash = "sha256-PAj36D9t3KQKWi91oLeDJIBlMpiexatARE3A4nocX6M=";
+        hash = "sha256-ZwZhIwTfn3/WjZF7VrI+EBm0UUBoP7gFgirTX82WU50=";
       };
       server = {
         url = "${release}/orca-server-linux-arm64.tar.gz";
-        hash = "sha256-IwhcDbphFNZiTj6Og5H8dN6sSwMMZh1RAbm2TnT5I8s=";
+        hash = "sha256-o5BN/SdteAMCWQHP/SN0GegDRvD10pKvQYJi2eqoUqM=";
       };
     };
   };

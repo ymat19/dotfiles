@@ -4,7 +4,6 @@
   pkgs,
   inputs,
   onWSL ? false,
-  onNixOS ? false,
   ...
 }:
 let
@@ -60,32 +59,6 @@ let
   '';
   codexHooksFile = jsonFormat.generate "codex-hooks.json" { hooks = codexHooks; };
 
-  # Orca (modules/nixos/orca.nix) の hook を足した設定。home-manager が生成する settings.json と
-  # 同じ内容を作って Orca に通す（home.file の値を参照すると自己参照になるため作り直している）
-  orca = import ../lib/orca.nix { inherit pkgs; };
-  orcaHooked = orca.withHooks {
-    claudeSettings = jsonFormat.generate "claude-code-settings.json" (
-      config.programs.claude-code.settings
-      // {
-        "$schema" = "https://json.schemastore.org/claude-code-settings.json";
-      }
-    );
-    codexHooks = codexHooksFile;
-    agents = [
-      config.programs.claude-code.finalPackage
-      codexPackage
-    ];
-  };
-  # Orca の hook も Codex に信頼させるため、Orca が書いた後の hooks.json から信頼を計算する。
-  # 中身が参照する store path は hooks.json 自体が依存として保持するので、ここでは文脈を捨ててよい
-  trustedCodexHooks =
-    if onNixOS then
-      (builtins.fromJSON (
-        builtins.unsafeDiscardStringContext (builtins.readFile "${orcaHooked}/codex-hooks.json")
-      )).hooks
-    else
-      codexHooks;
-
   # Codex は config.toml に信頼を記録した hook しか動かさないが、config.toml は rebuild のたびに
   # 作り直されて対話で与えた信頼が消えるため、Codex と同じ計算で信頼を前もって書いておく。
   # 計算は codex-rs/hooks/src/engine/discovery.rs の hook_key / hook_hash に合わせている。
@@ -133,7 +106,7 @@ let
             ) group.hooks
           ) groups
         )
-      ) trustedCodexHooks
+      ) codexHooks
     )
   );
 
@@ -631,11 +604,7 @@ in
     fi
   '';
 
-  home.file.".codex/hooks.json".source =
-    if onNixOS then "${orcaHooked}/codex-hooks.json" else codexHooksFile;
-  home.file."${config.programs.claude-code.configDir}/settings.json".source = lib.mkIf onNixOS (
-    lib.mkForce "${orcaHooked}/claude-settings.json"
-  );
+  home.file.".codex/hooks.json".source = codexHooksFile;
 
   home.file.".codex/agents/pr-reviewer.toml".text = ''
     name = "pr_reviewer"
@@ -696,16 +665,12 @@ in
       path = inputs.modern-web-guidance;
       subdir = "skills";
     };
-    # Orca 同梱の版をそのまま使う。Orca の更新に合わせて中身も変わる
-    sources.orca = lib.mkIf onNixOS { path = orca.skills; };
     skills.enable = [
       "herdr"
       "stop-describing-ui"
       "modern-web-guidance"
       "chrome-extensions"
-    ]
-    # 同梱スキルの増減に追従させるため、名前を列挙せずビルド結果から拾う
-    ++ lib.optionals onNixOS (builtins.attrNames (builtins.readDir orca.skills));
+    ];
     targets.claude.enable = true;
     targets.codex = {
       enable = true;

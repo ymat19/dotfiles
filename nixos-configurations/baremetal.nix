@@ -151,6 +151,10 @@
     configHome = homeDirectory;
   };
 
+  # FHS サンドボックス（Steam / Claude Desktop）内の xdg-open がブラウザを直接起動すると、
+  # 起動中の Vivaldi を検知できず同じプロファイルで二重起動する。portal 経由で外側に開かせる
+  xdg.portal.xdgOpenUsePortal = true;
+
   environment.sessionVariables = {
     NIXOS_OZONE_WL = "1";
   };

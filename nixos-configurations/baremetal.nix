@@ -60,6 +60,14 @@
     with pkgs;
     [
       vlc
+      # xdgOpenUsePortal のセッション変数は再ログインまで起動中のアプリに届かないので、
+      # xdg-open 自体も portal に固定する
+      (lib.hiPrio (
+        writeShellScriptBin "xdg-open" ''
+          export NIXOS_XDG_OPEN_USE_PORTAL=1
+          exec ${xdg-utils}/bin/xdg-open "$@"
+        ''
+      ))
     ]
     ++ lib.optionals (pkgs.stdenv.hostPlatform.isx86_64) [
       google-chrome

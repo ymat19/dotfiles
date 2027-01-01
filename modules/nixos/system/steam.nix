@@ -25,6 +25,8 @@
     package = pkgs.steam.override {
       extraEnv = {
         PROTON_ENABLE_WAYLAND = "1";
+        # Steam は FHS 内の xdg-open を使い、システム側のラッパーを通らない
+        NIXOS_XDG_OPEN_USE_PORTAL = "1";
         # SteamVR の vrmonitor は同梱 Qt に xcb プラグインしか持たないため、niri セッションが
         # 渡す QT_QPA_PLATFORM=wayland;xcb では起動時に即クラッシュする。Wayland デスクトップ
         # でも xcb に固定して XWayland(:0) 経由で動かす。Steam 本体 UI は CEF なので影響なし。
